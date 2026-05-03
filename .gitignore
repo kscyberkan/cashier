@@ -1,0 +1,5 @@
+client/.utmp/
+client/.vs/
+client/Logs/
+kitchen/.vs/
+kitchen/Logs/
