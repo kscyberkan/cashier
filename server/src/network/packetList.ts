@@ -1,0 +1,17 @@
+export enum PacketCS
+{
+    LOGIN = 1,
+    ADD_ORDER = 2,
+
+    KITCHEN_CONNECT = 9999999,
+    UPDATE_ORDER_STATUS = 10000000,
+}
+
+export enum PacketSC
+{
+    ACCEPT_LOGIN = 1,
+    SHOW_DIALOG = 2,
+    UPDATE_ORDER = 3,
+
+    ACCEPT_KITCHEN_CONNECT = 9999999,
+}

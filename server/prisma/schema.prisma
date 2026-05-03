@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique @db.VarChar(32)
+  password  String   @db.VarChar(32)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  order     Order[]
+  pay       UserPay?
+}
+
+model UserPay {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique @db.Integer
+  amount    Decimal  @db.Decimal(20, 2)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+enum OrderStatus {
+  pending
+  served
+  cancel
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  menuId    Int         @db.Integer
+  userId    Int         @db.Integer
+  status    OrderStatus @default(pending)
+  createdAt DateTime    @default(now()) @db.Timestamp(6)
+  menuItem  MenuItem    @relation(fields: [menuId], references: [id])
+  user      User        @relation(fields: [userId], references: [id])
+}
+
+model MenuItem {
+  id         Int              @id @default(autoincrement())
+  name       String           @db.VarChar(128)
+  categoryId Int              @db.Integer
+  image      String           @db.Text()
+  price      Decimal          @db.Decimal(20, 2)
+  detail     String           @db.Text()
+  active     Boolean          @default(false)
+  createdAt  DateTime         @default(now()) @db.Timestamp(6)
+  category   MenuItemCategory @relation(fields: [categoryId], references: [id])
+  order      Order[]
+}
+
+model MenuItemCategory {
+  id        Int        @id @default(autoincrement())
+  name      String?    @db.VarChar(128)
+  createdAt DateTime   @default(now()) @db.Timestamp(6)
+  menuItems MenuItem[]
+}
